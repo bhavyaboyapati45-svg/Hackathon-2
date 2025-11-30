@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Student Wellness Portal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+    <style>
+        /*
+        =======================================
+        Option B: Fully Designed UI styles
+        =======================================
+        */
+        :root{
+            --primary:#0066d6;
+            --primary-2:#4CAF50;
+            --muted:#6c757d;
+            --bg:#f4f7fb;
+            --card:#ffffff;
+            --glass: rgba(255,255,255,0.7);
+            --accent:#ffb703;
+            --danger:#dc3545;
+            --success:#28a745;
+            --sidebar-width:260px;
+            --radius:14px;
+            --shadow: 0 8px 30px rgba(20,20,50,0.08);
+        }
+
+        *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;}
+        html,body{height:100%;}
+        body{
+            background: linear-gradient(180deg, #eef6ff 0%, var(--bg) 40%);
+            color:#263238;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            line-height:1.5;
+            padding:18px;
+        }
+
+        /* Auth View */
+        #auth-view{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:calc(100vh - 36px);
+        }
+        .auth-container{
+            width:100%;
+            max-width:520px;
+            background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--card));
+            border-radius:18px;
+            padding:34px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.03);
+            transform: translateY(0);
+        }
+
+        .auth-header{
+            display:flex;
+            align-items:center;
+            gap:16px;
+            margin-bottom:18px;
+        }
+        .auth-header .logo {
+            width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-2));
+            display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:24px;
+            box-shadow: 0 6px 18px rgba(0,102,214,0.14);
+        }
+        .auth-header h2{font-size:1.6rem;color:var(--primary);}
+
+        .auth-inner{
+            display:grid;
+            gap:12px;
+        }
+        .auth-inner input{
+            padding:12px 14px;border-radius:10px;border:1px solid #e6eefb;background:transparent;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+            font-size:15px;
+        }
+        .auth-inner input:focus{outline:none; border-color:var(--primary); box-shadow:0 6px 20px rgba(0,102,214,0.06);}
+
+        .auth-actions{
+            display:flex;gap:12px;align-items:center;margin-top:6px;
+        }
+        .auth-actions button{
+            flex:1;padding:12px 16px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-weight:600;cursor:pointer;
+            transition:transform .15s ease, box-shadow .15s;
+        }
+        .auth-actions button:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,102,214,0.12);}
+        .auth-actions .alt{background:transparent;color:var(--primary);border:1px solid rgba(0,102,214,0.08);}
+
+        .auth-footer{text-align:center;margin-top:12px;color:var(--muted);font-size:14px;}
+
+        /* App layout */
+        #app-view{
+            display:none;
+            min-height:calc(100vh - 36px);
+            grid-template-columns: var(--sidebar-width) 1fr;
+            gap:20px;
+            align-items:start;
+        }
+        .app-grid{display:grid;grid-template-columns: var(--sidebar-width) 1fr; gap:20px;align-items:start;}
+
+        /* Sidebar */
+        .sidebar{
+            width:var(--sidebar-width);
+            background: linear-gradient(180deg, rgba(255,255,255,0.9), var(--card));
+            border-radius:18px;padding:18px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.03);
+            position:sticky; top:18px; height:calc(100vh - 36px - 36px); overflow:auto;
+        }
+        .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+        .brand .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+        .brand h3{font-size:1.15rem;color:var(--primary);}
+
+        nav ul{list-style:none;margin-top:12px;}
+        nav li{margin-bottom:8px;}
+        .nav-link{
+            display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;color:#263238;text-decoration:none;font-weight:600;
+            transition:all .18s;
+        }
+        .nav-link:hover{background:linear-gradient(90deg, rgba(0,102,214,0.08), rgba(76,175,80,0.04));}
+        .nav-link.active{background:var(--primary); color:white; box-shadow:0 10px 24px rgba(0,102,214,0.12);}
+
+        .nav-link i{font-size:18px; opacity:0.95;}
+
+        /* Main Content */
+        .main-content{
+            background:transparent;
+            display:flex;flex-direction:column;gap:18px;
+        }
+        .top-nav{
+            display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.03);
+        }
+        .welcome-text{font-weight:700;color:var(--primary);}
+        .logout-btn{background:var(--danger);color:white;padding:9px 12px;border-radius:10px;border:none;font-weight:600;cursor:pointer;}
+        .logout-btn:hover{opacity:0.95;transform:translateY(-1px);}
+
+        /* Page content area */
+        .page-content{padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.9), transparent); border-radius:14px; min-height:60vh;}
+        h2.section-title{font-size:1.45rem;color:var(--primary);margin-bottom:14px;border-bottom:3px solid rgba(0,0,0,0.04);padding-bottom:10px;}
+
+        .grid-container{
+            display:grid;grid-template-columns: repeat(auto-fit,minmax(260px,1fr));gap:18px;
+        }
+
+        /* Cards */
+        .card{
+            background:var(--card);border-radius:12px;padding:16px;box-shadow:0 8px 26px rgba(20,20,50,0.04);border:1px solid rgba(0,0,0,0.03);
+            transition: transform .18s ease, box-shadow .18s;
+        }
+        .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(20,20,50,0.06);}
+
+        .home-banner{
+            background:linear-gradient(135deg,var(--primary),var(--primary-2));
+            color:white;padding:26px;border-radius:12px;text-align:center;
+        }
+        .home-banner h1{font-size:1.8rem;margin-bottom:6px;}
+        .home-tip-card{display:flex;gap:12px;align-items:center;}
+        .home-tip-card img{width:84px;height:84px;border-radius:10px;object-fit:cover;border:3px solid rgba(255,255,255,0.12);}
+
+        /* Doctor card specifics */
+        .doctor-card{text-align:center;padding:20px;}
+        .doctor-card img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:5px solid rgba(0,102,214,0.08);margin-bottom:12px;}
+        .doctor-card h4{color:var(--primary);margin-bottom:6px;}
+        .doctor-card p{color:var(--muted);margin-bottom:12px;}
+        .doctor-card .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700;}
+        .btn-book{background:var(--success);color:white;}
+        .btn-details{background:transparent;border:2px solid rgba(0,0,0,0.06);}
+
+        /* Resources & diet */
+        .resource-card img, .diet-card img{width:100%;height:160px;object-fit:cover;border-radius:8px;margin-bottom:12px;}
+        .resource-card h4, .diet-card h4{color:var(--primary);margin-bottom:8px;}
+        .card .link{display:inline-block;margin-top:8px;font-weight:700;color:var(--primary);cursor:pointer;}
+
+        /* Appointments list */
+        .appointments-list{list-style:none;padding:0;margin:0;}
+        .appointment-item{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:10px;border:1px solid rgba(0,0,0,0.03);margin-bottom:10px;}
+        .appointment-details span{display:block;color:#344148;}
+        .cancel-btn{background:var(--danger);color:white;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;}
+
+        /* Support */
+        .support-info{background:linear-gradient(90deg, rgba(0,102,214,0.04), rgba(76,175,80,0.02)); border-left:6px solid var(--primary); padding:18px;border-radius:10px;}
+
+        /* Modal */
+        .modal{
+            display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:1200;
+            background:rgba(12,18,30,0.45);backdrop-filter: blur(2px);align-items:center;justify-content:center;padding:20px;
+        }
+        .modal.show{display:flex;animation:fadeIn .18s ease;}
+        .modal-content{
+            width:100%;max-width:620px;background:var(--card);border-radius:12px;padding:20px;box-shadow:0 18px 60px rgba(20,20,50,0.12);
+            transform:translateY(0);
+        }
+        .modal-content h3{margin-bottom:10px;color:var(--primary);}
+        .close-btn{position:absolute;right:26px;top:18px;font-size:20px;background:transparent;border:none;cursor:pointer;color:var(--muted);}
+        .modal-grid{display:grid;grid-template-columns:1fr 220px;gap:18px;}
+        .modal-grid img{width:100%;height:220px;object-fit:cover;border-radius:8px;}
+        .modal-actions{display:flex;gap:10px;margin-top:12px;}
+
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:none;}}
+
+        /* Notification */
+        .notification{position:fixed;right:22px;top:22px;padding:14px 18px;border-radius:12px;color:white;font-weight:700;z-index:1300;display:none;}
+        .notification.show{display:block; animation:notifyIn .22s ease;}
+        @keyframes notifyIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:none;}}
+
+        /* small screens */
+        @media (max-width:900px){
+            :root{--sidebar-width:100%;}
+            .app-grid{grid-template-columns:1fr;}
+            .sidebar{position:relative;height:auto;}
+            .modal-grid{grid-template-columns:1fr;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUTH VIEW -->
+    <div id="auth-view">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">⚕️</div>
+                <div>
+                    <h2 id="auth-title">Student Wellness — Login</h2>
+                    <div style="color:var(--muted);font-size:13px;margin-top:6px;">Access resources, book doctors, and keep track of appointments</div>
+                </div>
+            </div>
+
+            <div class="auth-inner">
+                <form id="auth-form">
+                    <input type="text" id="auth-username" placeholder="Username" required />
+                    <input type="email" id="auth-email" placeholder="Email (for signup)" style="display:none;" />
+                    <input type="password" id="auth-password" placeholder="Password" required />
+                    <div class="auth-actions">
+                        <button type="submit" id="auth-button">Login</button>
+                        <button type="button" class="alt" onclick="toggleAuthMode()" id="auth-toggle-btn">Sign Up</button>
+                    </div>
+                </form>
+                <div class="auth-footer" id="auth-switch" style="margin-top:10px;font-size:14px;color:var(--muted);">
+                    Don't have an account? <a style="color:var(--primary);cursor:pointer;text-decoration:none;" onclick="toggleAuthMode()">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP VIEW -->
+    <div id="app-view" class="app-grid" style="display:none;">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">⚕️</div>
+                <div>
+                    <h3>Wellness Portal</h3>
+                    <div style="font-size:12px;color:var(--muted)">Student health & support</div>
+                </div>
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home"><i class="fa-home"></i> Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="doctors"><i class="fa-user-md"></i> Doctors</a></li>
+                    <li><a href="#" class="nav-link" data-page="resources"><i class="fa-book"></i> Resources</a></li>
+                    <li><a href="#" class="nav-link" data-page="diet-plans"><i class="fa-utensils"></i> Diet Plans</a></li>
+                    <li><a href="#" class="nav-link" data-page="appointments"><i class="fa-calendar-check"></i> Appointments</a></li>
+                    <li><a href="#" class="nav-link" data-page="support"><i class="fa-headset"></i> Support</a></li>
+                </ul>
+            </nav>
+            <div style="margin-top:18px;color:var(--muted);font-size:13px;">
+                <strong>Logged in as</strong>
+                <div id="sidebar-username" style="margin-top:6px;color:var(--primary);font-weight:700"></div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-nav">
+                <div class="welcome-text" id="welcome-message">Welcome, Student!</div>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <button class="logout-btn" onclick="logout()">Logout 🚪</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- HOME -->
+                <section id="home" class="page-section active">
+                    <div class="home-banner card">
+                        <h1>Your Wellness Journey Starts Here</h1>
+                        <p style="opacity:0.95;margin-top:8px;">Track your health, book appointments, and access curated resources — built for students.</p>
+                    </div>
+
+                    <h2 class="section-title">Wellness Tips for Students</h2>
+                    <div class="grid-container">
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/300/200?random=11" alt="Sleep">
+                            <div>
+                                <h4 style="color:var(--primary);margin-bottom:6px;">Prioritize Sleep</h4>
+                                <p>Aim for 7–9 hours of quality sleep. Consistent schedules help learning and focus.</p>
+                            </div>
+                        </div>
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/300/200?random=12" alt="Hydration">
+                            <div>
+                                <h4 style="color:var(--primary);margin-bottom:6px;">Stay Hydrated</h4>
+                                <p>Carry a bottle — hydration improves energy and concentration. Add fruit for flavor.</p>
+                            </div>
+                        </div>
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/300/200?random=13" alt="Exercise">
+                            <div>
+                                <h4 style="color:var(--primary);margin-bottom:6px;">Move Daily</h4>
+                                <p>Short walks, stretching or 20-minute workouts reduce stress and sharpen cognition.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DOCTORS -->
+                <section id="doctors" class="page-section" style="display:none;">
+                    <h2 class="section-title">Find a Wellness Professional</h2>
+                    <div class="grid-container" id="doctors-list"></div>
+                </section>
+
+                <!-- RESOURCES -->
+                <section id="resources" class="page-section" style="display:none;">
+                    <h2 class="section-title">Health & Wellness Resources</h2>
+                    <div class="grid-container" id="resources-list">
+                        <!-- dynamic -->
+                    </div>
+                </section>
+
+                <!-- DIET PLANS -->
+                <section id="diet-plans" class="page-section" style="display:none;">
+                    <h2 class="section-title">Fuel Your Body: Sample Diet Plans</h2>
+                    <div class="grid-container" id="diet-list">
+                        <!-- dynamic -->
+                    </div>
+                </section>
+
+                <!-- APPOINTMENTS -->
+                <section id="appointments" class="page-section" style="display:none;">
+                    <h2 class="section-title">My Booked Appointments</h2>
+                    <div class="card">
+                        <ul class="appointments-list" id="my-appointments-list">
+                            <li class="no-appointments">No appointments booked yet. Book one on the Doctors page.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- SUPPORT -->
+                <section id="support" class="page-section" style="display:none;">
+                    <h2 class="section-title">Customer Care & Support</h2>
+                    <div class="support-info">
+                        <p>We're here to help with the portal, health data, or appointment scheduling.</p>
+                        <h4>Contact</h4>
+                        <p><strong>Email:</strong> support@wellnessportal.edu</p>
+                        <p><strong>Phone:</strong> (123) 456-7890 (Mon–Fri, 9am–5pm)</p>
+                        <p><strong>Campus Office:</strong> Student Health Center, Room 101</p>
+                        <img src="https://picsum.photos/900/300?random=9" alt="Support Team" style="margin-top:12px;border-radius:10px;">
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- BOOKING MODAL -->
+    <div id="booking-modal" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true">
+            <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+            <h3>Book Appointment</h3>
+            <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="flex:1;min-width:260px;">
+                    <p>Booking with: <strong id="modal-doctor-name"></strong></p>
+                    <form id="booking-form">
+                        <label for="booking-date" style="font-weight:700;color:var(--muted);font-size:13px;">Date</label>
+                        <input type="date" id="booking-date" required style="padding:10px;border-radius:8px;border:1px solid #e8eefb;width:100%;margin-top:6px;">
+
+                        <label for="booking-time" style="font-weight:700;color:var(--muted);font-size:13px;margin-top:8px;display:block;">Time</label>
+                        <select id="booking-time" required style="padding:10px;border-radius:8px;border:1px solid #e8eefb;width:100%;margin-top:6px;">
+                            <option value="">Select Time</option>
+                            <option>9:00 AM</option>
+                            <option>10:00 AM</option>
+                            <option>11:00 AM</option>
+                            <option>2:00 PM</option>
+                            <option>3:00 PM</option>
+                        </select>
+
+                        <label for="booking-reason" style="font-weight:700;color:var(--muted);font-size:13px;margin-top:8px;display:block;">Reason</label>
+                        <input id="booking-reason" placeholder="e.g., General checkup" required style="padding:10px;border-radius:8px;border:1px solid #e8eefb;width:100%;margin-top:6px;">
+                        <input type="hidden" id="modal-doctor-id">
+                        <div style="margin-top:12px;display:flex;gap:10px;">
+                            <button type="submit" class="btn-book btn" style="flex:1">Confirm Booking</button>
+                            <button type="button" class="btn-details btn" onclick="closeModal('booking-modal')" style="flex:0 0 120px">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                <div style="width:240px;min-width:200px;">
+                    <div style="background:#f7fbff;border-radius:10px;padding:12px;">
+                        <strong>Availability</strong>
+                        <p style="color:var(--muted);margin-top:8px;">Mon, Wed, Fri — 9am to 4pm</p>
+                        <img src="https://picsum.photos/240/140?random=20" alt="doctor" style="width:100%;border-radius:8px;margin-top:10px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOURCE / DIET MODAL -->
+    <div id="detail-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('detail-modal')">&times;</button>
+            <h3 id="detail-title">Detail</h3>
+            <div id="detail-body" style="margin-top:8px;color:var(--muted);"></div>
+            <div style="margin-top:12px;">
+                <img id="detail-image" src="" alt="" style="width:100%;height:220px;object-fit:cover;border-radius:8px;display:block;">
+            </div>
+            <div class="modal-actions" style="margin-top:12px;">
+                <button class="btn-book btn" onclick="downloadDetail()">Download Plan</button>
+                <button class="btn-details btn" onclick="closeModal('detail-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        /***********************
+         * Data & State
+         ***********************/
+        const doctorsData = [
+            { id: 'doc1', name: 'Dr. Emily Carter', specialty: 'General Practitioner', img: 'https://i.pravatar.cc/150?img=1' },
+            { id: 'doc2', name: 'Dr. Marcus Lee', specialty: 'Mental Health Specialist', img: 'https://i.pravatar.cc/150?img=5' },
+            { id: 'doc3', name: 'Dr. Sarah Patel', specialty: 'Nutritionist', img: 'https://i.pravatar.cc/150?img=8' },
+        ];
+
+        const resourcesData = [
+            { id: 'r1', title: 'Stress Management Techniques', summary: 'Deep breathing, progressive muscle relaxation, and time management tips to reduce anxiety.', image: 'https://picsum.photos/800/400?random=101', content: 'Detailed techniques: 1) Box Breathing — inhale 4s, hold 4s, exhale 4s, hold 4s. 2) Progressive muscle relaxation. 3) Daily planning and time-blocking. 4) Campus resources: counseling center, peer groups.' },
+            { id: 'r2', title: 'Introduction to Mindfulness', summary: 'Short daily practices to increase attention and reduce rumination.', image: 'https://picsum.photos/800/400?random=102', content: 'Try 5-min mindfulness daily: sit quietly, attend to breath, label thoughts and return. Use apps or campus sessions for guided practice.' },
+            { id: 'r3', title: 'Basic Nutrition Guide', summary: 'Balanced meals, smart snacking, and hydration tips for busy students.', image: 'https://picsum.photos/800/400?random=103', content: 'Focus on whole grains, lean proteins, fruit, vegetables, and healthy fats. Skip processed snacks often; plan simple batch meals.' }
+        ];
+
+        const dietData = [
+            { id: 'd1', title: 'Focus-Boosting 7-Day Plan', summary: 'Omega-3 rich meals and antioxidants to support brain function.', image: 'https://picsum.photos/800/400?random=201', content: 'Day 1: Oats + walnuts + berries... Day 2: Salmon, quinoa... (Full 7-day meal list with portion guidance, snacks and grocery list).' },
+            { id: 'd2', title: 'Student Budget-Friendly Recipes', summary: 'Nutritious, tasty recipes that are easy and cost-effective.', image: 'https://picsum.photos/800/400?random=202', content: 'Recipes include: Veggie stir-fry with tofu, chickpea curry, overnight oats, one-pot pasta with spinach and beans. Tips for bulk cooking and freezing portions.' }
+        ];
+
+        // state
+        let isLoginMode = true;
+        let users = JSON.parse(localStorage.getItem('wellness_users')) || [];
+        let appointments = JSON.parse(localStorage.getItem('wellness_appointments')) || [];
+        let activeUser = JSON.parse(localStorage.getItem('wellness_active')) || null;
+
+        // Save helper
+        function saveData(key, data){ localStorage.setItem(key, JSON.stringify(data)); }
+
+        /***********************
+         * Notification utility
+         ***********************/
+        function showNotification(message, isSuccess=true){
+            const n = document.getElementById('notification');
+            n.textContent = message;
+            n.style.backgroundColor = isSuccess ? 'var(--success)' : 'var(--danger)';
+            n.classList.add('show');
+            n.style.display = 'block';
+            setTimeout(()=>{ n.classList.remove('show'); n.style.display = 'none'; }, 3000);
+        }
+
+        /***********************
+         * Auth controls
+         ***********************/
+        function toggleAuthMode(){
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').textContent = isLoginMode ? 'Student Wellness — Login' : 'Student Wellness — Sign Up';
+            document.getElementById('auth-button').textContent = isLoginMode ? 'Login' : 'Sign Up';
+            document.getElementById('auth-email').style.display = isLoginMode ? 'none' : 'block';
+            document.getElementById('auth-toggle-btn').textContent = isLoginMode ? 'Sign Up' : 'Login';
+            document.getElementById('auth-switch').innerHTML = isLoginMode
+                ? `Don't have an account? <a style="color:var(--primary);cursor:pointer" onclick="toggleAuthMode()">Sign Up</a>`
+                : `Already have an account? <a style="color:var(--primary);cursor:pointer" onclick="toggleAuthMode()">Login</a>`;
+        }
+
+        // Insert the block the user provided (plus small integration fixes)
+        document.getElementById('auth-switch').innerHTML = isLoginMode
+            ? `Don't have an account? <a onclick="toggleAuthMode()">Sign Up</a>`
+            : `Already have an account? <a onclick="toggleAuthMode()">Login</a>`;
+
+        // Handle Login / Signup Submit
+        document.getElementById('auth-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById('auth-username').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+
+            if (isLoginMode) {
+                // Login logic
+                const user = users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    showNotification("Invalid username or password", false);
+                    return;
+                }
+
+                activeUser = user;
+                // persist active user
+                saveData('wellness_active', activeUser);
+                showNotification("Login Successful!");
+                openApp();
+            } else {
+                // Signup logic
+                const exists = users.some(u => u.username === username);
+                if (exists) {
+                    showNotification("User already exists!", false);
+                    return;
+                }
+
+                const newUser = { username, email, password, id: Date.now() };
+                users.push(newUser);
+                saveData('wellness_users', users);
+
+                showNotification("Account created successfully!");
+                toggleAuthMode(); // Switch to login
+            }
+        });
+
+        // Switch to app view
+        function openApp() {
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'grid';
+            document.getElementById('welcome-message').textContent = `Welcome, ${activeUser.username || activeUser?.username}!`;
+            document.getElementById('sidebar-username').textContent = activeUser.username || '';
+
+            loadDoctors();
+            renderResources();
+            renderDiets();
+            loadAppointments();
+            // Show Home by default
+            switchPage('home');
+        }
+
+        // Logout
+        function logout() {
+            activeUser = null;
+            localStorage.removeItem('wellness_active');
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('auth-view').style.display = 'flex';
+            showNotification("Logged out!");
+        }
+
+        /***********************
+         * Doctors: render + booking
+         ***********************/
+        function loadDoctors() {
+            const docList = document.getElementById('doctors-list');
+            docList.innerHTML = "";
+
+            doctorsData.forEach(doc => {
+                const card = document.createElement('div');
+                card.className = 'card doctor-card';
+                card.innerHTML = `
+                    <img src="${doc.img}" alt="${doc.name}">
+                    <h4>${doc.name}</h4>
+                    <p>${doc.specialty}</p>
+                    <div style="display:flex;gap:8px;justify-content:center;">
+                        <button class="btn btn-book" onclick="openBooking('${doc.id}')">Book Appointment</button>
+                        <button class="btn btn-details" onclick="viewDoctor('${doc.id}')">View</button>
+                    </div>
+                `;
+                docList.appendChild(card);
+            });
+        }
+
+        function viewDoctor(id){
+            const doc = doctorsData.find(d=>d.id===id);
+            if(!doc) return;
+            document.getElementById('detail-title').textContent = doc.name;
+            document.getElementById('detail-body').textContent = `Specialty: ${doc.specialty}. Available Mon/Wed/Fri. You can book sessions for in-person or telehealth.`;
+            document.getElementById('detail-image').src = doc.img;
+            openDetailModal();
+        }
+
+        function openBooking(id) {
+            const doctor = doctorsData.find(d => d.id === id);
+            if (!doctor) return;
+
+            document.getElementById('modal-doctor-name').textContent = doctor.name;
+            document.getElementById('modal-doctor-id').value = id;
+
+            document.getElementById('booking-modal').classList.add('show');
+            document.getElementById('booking-modal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.classList.remove('show');
+            el.style.display = 'none';
+        }
+
+        // Handle Booking Submission
+        document.getElementById('booking-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const doctorId = document.getElementById('modal-doctor-id').value;
+            const date = document.getElementById('booking-date').value;
+            const time = document.getElementById('booking-time').value;
+            const reason = document.getElementById('booking-reason').value;
+
+            const doctor = doctorsData.find(d => d.id === doctorId);
+            if(!doctor){
+                showNotification('Doctor not found', false); return;
+            }
+
+            const appointment = {
+                id: Date.now(),
+                userId: activeUser.id,
+                doctorName: doctor.name,
+                specialty: doctor.specialty,
+                date,
+                time,
+                reason
+            };
+
+            appointments.push(appointment);
+            saveData('wellness_appointments', appointments);
+
+            closeModal('booking-modal');
+            document.getElementById('booking-form').reset();
+            loadAppointments();
+
+            showNotification(`Appointment booked with ${doctor.name} on ${date} at ${time}.`, true);
+        });
+
+        /***********************
+         * Appointments: render + cancel
+         ***********************/
+        function loadAppointments() {
+            const list = document.getElementById('my-appointments-list');
+            // Show only current user's appointments
+            const userAppointments = activeUser ? appointments.filter(a => a.userId === activeUser.id) : [];
+            list.innerHTML = "";
+
+            if (!userAppointments || userAppointments.length === 0) {
+                list.innerHTML = `<li class="no-appointments">No appointments booked yet. Book one on the Doctors page.</li>`;
+                return;
+            }
+
+            userAppointments.forEach(app => {
+                const li = document.createElement('li');
+                li.className = 'appointment-item';
+                li.innerHTML = `
+                    <div class="appointment-details">
+                        <span><strong>Doctor:</strong> ${app.doctorName} (${app.specialty})</span>
+                        <span><strong>Date:</strong> ${app.date}</span>
+                        <span><strong>Time:</strong> ${app.time}</span>
+                        <span><strong>Reason:</strong> ${app.reason}</span>
+                    </div>
+                    <button class="cancel-btn" onclick="cancelAppointment(${app.id})">Cancel</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function cancelAppointment(id) {
+            const index = appointments.findIndex(a => a.id === id && a.userId === activeUser.id);
+
+            if (index > -1) {
+                const cancelledAppt = appointments[index];
+                appointments.splice(index, 1);
+                saveData('wellness_appointments', appointments);
+                loadAppointments();
+                showNotification(`Appointment with ${cancelledAppt.doctorName} cancelled successfully.`, false);
+            } else {
+                showNotification('Appointment not found or unauthorized', false);
+            }
+        }
+
+        /***********************
+         * Resources & Diets: render + view details
+         ***********************/
+        function renderResources(){
+            const container = document.getElementById('resources-list');
+            container.innerHTML = '';
+            resourcesData.forEach(r=>{
+                const card = document.createElement('div');
+                card.className = 'card resource-card';
+                card.innerHTML = `
+                    <img src="${r.image}" alt="${r.title}">
+                    <h4>${r.title}</h4>
+                    <p style="color:var(--muted)">${r.summary}</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                        <a class="link" onclick="openResource('${r.id}')">Read More →</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openResource(id){
+            const r = resourcesData.find(x=>x.id===id);
+            if(!r) return;
+            document.getElementById('detail-title').textContent = r.title;
+            document.getElementById('detail-body').textContent = r.content;
+            document.getElementById('detail-image').src = r.image;
+            openDetailModal();
+        }
+
+        function renderDiets(){
+            const container = document.getElementById('diet-list');
+            container.innerHTML = '';
+            dietData.forEach(d=>{
+                const card = document.createElement('div');
+                card.className = 'card diet-card';
+                card.innerHTML = `
+                    <img src="${d.image}" alt="${d.title}">
+                    <h4>${d.title}</h4>
+                    <p style="color:var(--muted)">${d.summary}</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                        <a class="link" onclick="openDiet('${d.id}')">View Plan →</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openDiet(id){
+            const d = dietData.find(x=>x.id===id);
+            if(!d) return;
+            document.getElementById('detail-title').textContent = d.title;
+            document.getElementById('detail-body').textContent = d.content;
+            document.getElementById('detail-image').src = d.image;
+            openDetailModal();
+        }
+
+        function openDetailModal(){
+            const modal = document.getElementById('detail-modal');
+            modal.style.display = 'flex';
+            modal.classList.add('show');
+        }
+
+        function downloadDetail(){
+            // Simple text download of the detail (works offline)
+            const title = document.getElementById('detail-title').textContent;
+            const body = document.getElementById('detail-body').textContent;
+            const content = `${title}\n\n${body}`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = title.replace(/\s+/g,'_') + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showNotification('Plan downloaded', true);
+        }
+
+        /***********************
+         * Navigation switching
+         ***********************/
+        const links = document.querySelectorAll('.nav-link');
+        links.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                links.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                const page = this.dataset.page;
+                switchPage(page);
+            });
+        });
+
+        function switchPage(pageId){
+            document.querySelectorAll('.page-section').forEach(s => s.style.display = 'none');
+            const target = document.getElementById(pageId);
+            if(target){
+                target.style.display = 'block';
+                // If home: scroll top
+                target.scrollIntoView({behavior:'smooth'});
+            }
+        }
+
+        /***********************
+         * Small initialization
+         ***********************/
+        function init(){
+            // If active user exists, open app automatically
+            if(activeUser){
+                // make sure activeUser object has id for appointments mapping
+                if(!activeUser.id){
+                    // if older sample without id, try to find by username
+                    const persisted = users.find(u => u.username === activeUser.username);
+                    if(persisted) activeUser = persisted;
+                }
+                openApp();
+            } else {
+                document.getElementById('auth-view').style.display = 'flex';
+            }
+        }
+
+        // Close modal when clicking outside content
+        window.onclick = function(event){
+            const bookingModal = document.getElementById('booking-modal');
+            const detailModal = document.getElementById('detail-modal');
+            if(event.target === bookingModal){ closeModal('booking-modal'); }
+            if(event.target === detailModal){ closeModal('detail-modal'); }
+        }
+
+        // Run
+        init();
+    </script>
+
+</body>
+</html>
